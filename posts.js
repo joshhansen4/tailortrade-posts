@@ -2,7 +2,8 @@
 //   id     short name, also the name of its video file
 //   w, d   week, and day within the week (0 to 4)
 //   f      card (one image, no video), carousel or video
-//   p      chart, data, tool or quote
+//   p      chart, data, tool, quote or about
+//   pin    1 for the post pinned to the top of each profile
 //   slides what each slide shows
 //   ig, li, x, tt   captions for Instagram and Facebook, LinkedIn, X, and TikTok and YouTube Shorts
 //   urls   sources, by their names in URLS below
@@ -36,6 +37,77 @@ const URLS = {
  "fed08": "https://www.atlantafed.org/cenfis/publications/notesfromthevault/0909"
 };
 const POSTS = [
+ {
+  "id": "what-is-tailortrade",
+  "w": 1,
+  "d": 0,
+  "f": "video",
+  "p": "about",
+  "pin": 1,
+  "urls": [
+   "site"
+  ],
+  "title": "What is TailorTrade?",
+  "slides": [
+   {
+    "big": 1,
+    "end": 1,
+    "h": "What is TailorTrade?",
+    "sec": 3.4
+   },
+   {
+    "h": "An investing system for your own account.",
+    "chart": "today",
+    "b": "Every day, it will tell you which trades to make.",
+    "src": "Illustration only. Not a recommendation.",
+    "sec": 5.6
+   },
+   {
+    "h": "Your money stays in your account.",
+    "chart": "account",
+    "sec": 5.2
+   },
+   {
+    "h": "It takes about five minutes a day.",
+    "chart": "minutes",
+    "src": "Drawn to scale against a 24-hour day.",
+    "sec": 4.8
+   },
+   {
+    "h": "What it is not",
+    "steps": [
+     [
+      "Not a broker or registered adviser",
+      "TailorTrade LLC is not a registered investment adviser or broker-dealer."
+     ],
+     [
+      "Not personal advice",
+      "TailorTrade LLC does not give personal financial advice."
+     ],
+     [
+      "Not a promise",
+      "No result is promised. Investing involves risk, including the loss of money."
+     ]
+    ],
+    "sec": 6.4
+   },
+   {
+    "end": 1,
+    "h": "Opening spring 2027.",
+    "b": "Until then, follow for plain facts about money.\nUpdates and early access: tailortrade.io",
+    "sec": 4.6
+   }
+  ],
+  "ig": "TailorTrade is an investing system you use in your own brokerage account.\n\nEvery day, it will tell you which trades to make. You place them yourself. It takes about five minutes.\n\nIt is not personal advice, and no result is promised.\n\nWe open in spring 2027. Until then, this page shares one useful thing about money at a time: a chart, a number or a tool, with the source on every fact.\n\nNew here? Follow along. For updates and early access, use the link in our bio.",
+  "li": "What is TailorTrade?\n\nIt is an investing system you use in your own brokerage account.\n\nEvery day, it will tell you which trades to make. You place them yourself, and your money stays in your account. It takes about five minutes.\n\nWhat it is not: a broker, a registered investment adviser, personal advice or a promise of any result.\n\nWe open in spring 2027. Until then, this page shares charts, numbers and simple tools about markets, investing and retirement accounts, with a source on every fact.\n\nUpdates and early access: tailortrade.io",
+  "x": "What is TailorTrade?\n\nAn investing system for your own brokerage account. Every day, it will tell you which trades to make. About five minutes.\n\nOpening spring 2027. Not a registered investment adviser. Not personal advice. Investing involves risk.\n\ntailortrade.io",
+  "tt": "What is TailorTrade? An investing system for your own brokerage account, in about five minutes a day. Opening spring 2027.",
+  "tags": [
+   "investing",
+   "retirementplanning",
+   "personalfinance"
+  ]
+ },
  {
   "id": "average-drop",
   "w": 1,

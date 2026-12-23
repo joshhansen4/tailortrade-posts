@@ -6,7 +6,7 @@ This is the public home for social media posts from [TailorTrade](https://joshha
 
 ## What you will find
 
-There are 28 posts, grouped into six weeks:
+There are 29 posts, grouped into six weeks. The first one, “What is TailorTrade?”, is the post to pin at the top of each profile.
 
 | Kind | What it does | Posts |
 | --- | --- | --- |
@@ -14,8 +14,9 @@ There are 28 posts, grouped into six weeks:
 | Data | One number worth knowing | 6 |
 | Tool | Something to use today, like a checklist or a two-step sum | 10 |
 | Quote | Short, real and sourced | 3 |
+| About | What TailorTrade is | 1 |
 
-Topics include retirement account limits, Social Security, inflation, order types, fees and market history. 17 of the posts also have a short video.
+Topics include retirement account limits, Social Security, inflation, order types, fees and market history. 18 of the posts also have a short video.
 
 ## Using the page
 

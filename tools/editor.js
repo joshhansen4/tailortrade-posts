@@ -68,7 +68,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR
     await page.getByRole('button', { name: 'Discard all changes' }).click(); ok(!Object.keys((await saved()).posts).length, 'Discarding changes does not work');
     await page.locator('input[accept^=".json"]').setInputFiles(kept); await page.waitForTimeout(300); ok(JSON.stringify(await saved()) === before, 'Opening a changes file does not bring the edits back');
     await page.goto(home + '#average-drop'); await page.reload(); await page.waitForSelector('.card');
-    ok(await page.evaluate(() => POSTS[0].slides[0].b !== 'Edited words' && !document.querySelector('.ed') && typeof startEditor === 'undefined'), 'Edits or the editor show on the public page');
+    ok(await page.evaluate(() => POSTS.find(p => p.id === 'average-drop').slides[0].b !== 'Edited words' && !document.querySelector('.ed') && typeof startEditor === 'undefined'), 'Edits or the editor show on the public page');
     if (process.argv[2]) fs.copyFileSync(kept, process.argv[2]);
     await page.close();
 
