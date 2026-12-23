@@ -1,5 +1,12 @@
 // TailorTrade post renderer. One drawing engine for the page preview, PNG export and video frames.
-// drawSlide(canvas, post, index, {tall, t}) : tall = 9:16, t = seconds into the slide (omit for a finished still)
+// drawSlide(canvas, post, index, {tall, t, boxes}) : tall = 9:16, t = seconds into the slide (omit for a finished still),
+//   boxes = an empty list to fill with where each part was drawn, for the editor
+// Optional layout fields the editor adds to a slide:
+//   free  1 when parts stay where pos puts them instead of being laid out automatically
+//   pos   { part: { x, y, k, w } } on the 1080 x 1350 slide. k is the scale and w the width text wraps at
+//   col   { part: ink, mute, acc or a #hex color }
+//   hide  parts to leave out: line, light, mark, logo
+//   add   extra text, logos, shapes and pictures
 const THEMES = {
   night: { bg: '#0B0B0C', ink: '#F2EFE8', mute: '#A6A198', line: '#2A2A2D', acc: '#E4D3A8', dim: '#55524B', sea: '#151517', glow: '#E4D3A8' },
   paper: { bg: '#F7F5EF', ink: '#111113', mute: '#5F5B54', line: '#D9D4C7', acc: '#9A7830', dim: '#BDB7A9', sea: '#ECE8DC', glow: '#E4C98A' },
@@ -141,20 +148,44 @@ const CHARTS = {
 };
 // A small warm light riding the end of the line, like the lamp of the lighthouse.
 function drawLight(c, x, y, T, e = 1) { const g = c.createRadialGradient(x, y, 0, x, y, 90 * e); g.addColorStop(0, T.glow + '88'); g.addColorStop(1, T.glow + '00'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180); c.fillStyle = T.acc; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill(); }
+const colorOf = (T, name, fallback) => !name ? T[fallback] : name[0] === '#' ? name : T[name] || T[fallback];
+const recolor = (T, name) => name ? { ...T, ink: colorOf(T, name), mute: colorOf(T, name) } : T;
+// Where a height on the 4:5 slide lands on the 9:16 one.
+const TALL = [[0, 180], [105, 285], [1030, 1130], [1135, 1500], [1350, 1715]], TALL_K = .9135;
+function tallY(y) { let i = 1; while (i < TALL.length - 1 && y > TALL[i][0]) i++; const [a, b] = TALL[i - 1], [c, d] = TALL[i]; return b + (y - a) * (d - b) / (c - a); }
+const PICS = {};
+// Pictures have to load before a slide that uses them can be drawn.
+function loadPics(post) {
+  return Promise.all(post.slides.flatMap(s => s.add || []).filter(a => a.t === 'img').map(({ src }) => (PICS[src] = PICS[src] || new Promise(done => {
+    const img = new Image(); img.onload = () => { PICS[src].img = img; done(); }; img.onerror = done; setTimeout(() => { img.src = src; });
+  }))));
+}
+function drawAdd(c, a, T, tall) {
+  const f = tall ? TALL_K : 1, x = a.x, y = tall ? tallY(a.y) : a.y, col = colorOf(T, a.col, a.t === 'text' || a.t === 'word' ? 'ink' : 'acc');
+  let w = (a.w || 0) * f, h = (a.h || 0) * f; c.fillStyle = col;
+  if (a.t === 'text') {
+    const size = a.size * f; font(c, size, a.weight || 400, size > 80 ? -.02 : 0); c.textBaseline = 'alphabetic';
+    const L = wrapAt(c, a.text, a.w), lh = size * 1.2; L.forEach((l, i) => c.fillText(l, x, y + lh * i + size * .98)); w = Math.max(40, ...L.map(l => c.measureText(l).width)); h = L.length * lh;
+  } else if (a.t === 'mark') { h = w; drawMark(c, x, y, w, col); } else if (a.t === 'word') { h = w * 140 / 1942; drawWord(c, x, y, h, col); }
+  else if (a.t === 'line' || a.t === 'box') c.fillRect(x, y, w, h);
+  else if (a.t === 'circle') { c.beginPath(); c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); c.fill(); }
+  else if (a.t === 'img') { const img = PICS[a.src] && PICS[a.src].img; if (img) c.drawImage(img, x, y, w, h); }
+  return { x, y, w, h };
+}
 function chartBlock(kind) { return { gap: 56, m(c, w, k) { return this.h = 590 * k; }, d(c, x, y, w, k, T, e, a) { c.save(); CHARTS[kind](c, x, y, w, this.h, T, a == null ? 1 : clamp((a - .5) / 2)); c.restore(); } }; }
 
 function blocks(s) {
-  const B = [];
-  if (s.lab) B.push(textBlock(s.lab, 46, { lh: 1.25, bal: 1, gap: 0 }));
-  if (s.num) B.push(numBlock(s.num, 34));
-  if (s.h) B.push(textBlock(s.h, s.big ? 156 : 90, { lh: 1.07, ls: -.022, bal: 1, gap: 44 }));
-  if (s.q) B.push(textBlock(s.q, 104, { lh: 1.14, ls: -.02, bal: 1, w: 300, gap: 0 }));
-  if (s.rows) B.push(rowsBlock(s.rows));
-  if (s.bars) B.push(barsBlock(s.bars));
-  if (s.steps) B.push(stepsBlock(s.steps));
-  if (s.chart) B.push(chartBlock(s.chart));
-  if (s.b) B.push(textBlock(s.b, 46, { col: 'mute', lh: 1.36, gap: 40 }));
-  if (s.by) B.push(textBlock(s.by, 36, { col: 'mute', lh: 1.35, gap: 56 }));
+  const B = [], push = (key, b) => B.push(Object.assign(b, { key }));
+  if (s.lab) push('lab', textBlock(s.lab, 46, { lh: 1.25, bal: 1, gap: 0 }));
+  if (s.num) push('num', numBlock(s.num, 34));
+  if (s.h) push('h', textBlock(s.h, s.big ? 156 : 90, { lh: 1.07, ls: -.022, bal: 1, gap: 44 }));
+  if (s.q) push('q', textBlock(s.q, 104, { lh: 1.14, ls: -.02, bal: 1, w: 300, gap: 0 }));
+  if (s.rows) push('rows', rowsBlock(s.rows));
+  if (s.bars) push('bars', barsBlock(s.bars));
+  if (s.steps) push('steps', stepsBlock(s.steps));
+  if (s.chart) push('chart', chartBlock(s.chart));
+  if (s.b) push('b', textBlock(s.b, 46, { col: 'mute', lh: 1.36, gap: 40 }));
+  if (s.by) push('by', textBlock(s.by, 36, { col: 'mute', lh: 1.35, gap: 56 }));
   return B;
 }
 function drawSlide(cv, post, idx, o = {}) {
@@ -165,24 +196,41 @@ function drawSlide(cv, post, idx, o = {}) {
   c.fillStyle = T.bg; c.fillRect(0, 0, W, H);
   const X = 90, CW = 900, top = tall ? 285 : 105, footY = tall ? (s.end ? 1130 : 1238) : 1262, base = tall ? 1500 : 1135, bottom = tall ? (s.end ? 960 : 1130) : (s.end ? 830 : 1030);
   const out = a == null || !o.dur || idx === n - 1 ? 1 : clamp((o.dur - a) / .3);
+  const hide = s.hide || [], pos = s.pos || {}, colors = s.col || {}, f = tall ? TALL_K : 1, fy = y => tall ? tallY(y) : y;
+  const box = (key, x, y, w, h, k = 1) => { if (o.boxes) o.boxes.push({ key, x, y, w, h, k }); };
+  const extras = back => (s.add || []).forEach((p, i) => { if (!!p.back !== back) return; c.save(); c.globalAlpha = (a == null ? 1 : ease((a - .5) / .75)) * out; const r = drawAdd(c, p, T, tall); c.restore(); box('add' + i, r.x, r.y, r.w, r.h); });
   // the line
   const ms = 330, mx = W - 90 - ms, my = base - ms * .905 + 6;
-  c.save(); if (a != null && !idx) { c.beginPath(); c.rect(0, 0, W * ease(a / 1.8), H); c.clip(); }
-  drawLine(c, W, base, idx, n, T, 1, s.end ? mx + ms * .06 : W, H);
-  c.restore();
-  if (!idx && !s.end) { const lx = a == null ? 990 : 990 * ease(a / 1.8), pulse = a == null ? 1 : .85 + .15 * Math.sin(a * 3); drawLight(c, lx, base + lineY(clamp(lx / (n * W)), lx), T, pulse); }
-  if (s.end) drawMark(c, mx, my, ms, T.acc, a == null ? 1 : ease((a - .6) / 1.6));
+  const mark = s.end && !hide.includes('mark');
+  if (!hide.includes('line')) {
+    c.save(); if (a != null && !idx) { c.beginPath(); c.rect(0, 0, W * ease(a / 1.8), H); c.clip(); }
+    drawLine(c, W, base, idx, n, T, 1, mark && !pos.mark ? mx + ms * .06 : W, H);
+    c.restore(); box('line', 0, base - 45, W, 90);
+  }
+  if (!idx && !s.end && !hide.includes('light')) { const lx = a == null ? 990 : 990 * ease(a / 1.8), pulse = a == null ? 1 : .85 + .15 * Math.sin(a * 3); drawLight(c, lx, base + lineY(clamp(lx / (n * W)), lx), T, pulse); box('light', lx - 45, base + lineY(clamp(lx / (n * W)), lx) - 45, 90, 90); }
+  if (mark) { const p = pos.mark, q = ms * (p ? p.k * f : 1), x = p ? p.x : mx, y = p ? fy(p.y) : my; drawMark(c, x, y, q, colorOf(T, colors.mark, 'acc'), a == null ? 1 : ease((a - .6) / 1.6)); box('mark', x, y, q, q, p ? p.k : 1); }
+  extras(true);
   // content
   const B = blocks(s); let k = 1, total;
   const avail = bottom - top;
   for (; k > .5; k -= .03) { total = 0; B.forEach((b, i) => { b.h_ = b.m(c, CW, k); total += b.h_ + (i ? b.gap * k : 0); }); if (total <= avail) break; }
   let y = top + (s.chart || s.rows || s.steps || s.bars || s.big ? 0 : (avail - total) * (s.end ? .15 : .32));
-  B.forEach((b, i) => { if (i) y += b.gap * k; const e = a == null ? 1 : ease((a - i * .28) / .75); c.save(); c.globalAlpha = Math.min(1, e * 1.2) * out; b.d(c, X, y + (1 - e) * 26, CW, k, T, b.size ? ease((a == null ? 9 : a) / 1.5) : e, a); c.restore(); y += b.h_; });
+  const place = (b, i, x, y, w, k) => { const e = a == null ? 1 : ease((a - i * .28) / .75); c.save(); c.globalAlpha = Math.min(1, e * 1.2) * out; b.d(c, x, y + (1 - e) * 26, w, k, recolor(T, colors[b.key]), b.size ? ease((a == null ? 9 : a) / 1.5) : e, a); c.restore(); box(b.key, x, y, w, b.h_, k); };
+  if (s.free) B.forEach((b, i) => { const p = pos[b.key] || { x: X, y: 105, k: 1, w: CW }, q = p.k * f; b.h_ = b.m(c, p.w, q); place(b, i, p.x, fy(p.y), p.w, q); });
+  else B.forEach((b, i) => { if (i) y += b.gap * k; place(b, i, X, y, CW, k); y += b.h_; });
+  extras(false);
   // footer
   c.globalAlpha = out; const src = s.end ? DISCLAIMER : s.src;
-  if (src) { font(c, 23, 400); c.fillStyle = T.mute; const L = wrapAt(c, src, s.end ? 900 : 560); L.forEach((l, i) => c.fillText(l, X, footY + 8 - (L.length - 1 - i) * 30)); }
+  if (src) {
+    const p = !s.end && pos.src, q = p ? p.k * f : 1, w = s.end ? 900 : p ? p.w : 560;
+    font(c, 23 * q, 400); c.fillStyle = s.end ? T.mute : colorOf(T, colors.src, 'mute'); const L = wrapAt(c, src, w), h = L.length * 30 * q, x = p ? p.x : X, y = p ? fy(p.y) : footY + 16 - h;
+    L.forEach((l, i) => c.fillText(l, x, y + 22 * q + i * 30 * q)); if (!s.end) box('src', x, y, w, h, q);
+  }
   c.globalAlpha = 1;
-  if (!s.end) { drawMark(c, 700, footY - 36, 48, T.acc); drawWord(c, 762, footY - 20, 16, T.ink); }
+  if (!s.end && !hide.includes('logo')) {
+    const p = pos.logo, q = p ? p.k * f : 1, x = p ? p.x : 700, y = p ? fy(p.y) : footY - 36;
+    drawMark(c, x, y, 48 * q, colorOf(T, colors.logo, 'acc')); drawWord(c, x + 62 * q, y + 16 * q, 16 * q, colorOf(T, colors.logo, 'ink')); box('logo', x, y, 284 * q, 48 * q, q);
+  }
   return k;
 }
-function slideSeconds(post, i) { const s = post.slides[i]; if (s.sec) return s.sec; const w = [s.h, s.lab, s.q, s.by, s.b, s.num, ...(s.rows || []).flat(), ...(s.steps || []).flat(), ...(s.bars || []).map(b => b[0] + ' ' + b[2])].join(' ').split(/\s+/).length; return clamp(1.6 + w * .27 + (s.chart ? 1.2 : 0), 3, 8.5) + (s.end ? .8 : 0); }
+function slideSeconds(post, i) { const s = post.slides[i]; if (s.sec) return s.sec; const w = [s.h, s.lab, s.q, s.by, s.b, s.num, ...(s.rows || []).flat(), ...(s.steps || []).flat(), ...(s.bars || []).map(b => b[0] + ' ' + b[2]), ...(s.add || []).map(a => a.text)].join(' ').split(/\s+/).length; return clamp(1.6 + w * .27 + (s.chart ? 1.2 : 0), 3, 8.5) + (s.end ? .8 : 0); }

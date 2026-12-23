@@ -27,8 +27,15 @@ $('strip').onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft
 $('save').onclick = () => { const i = slideNow(); drawSlide(big, cur, i); big.toBlob(b => { const u = URL.createObjectURL(b); el('a', { href: u, download: `${cur.id}-${i + 1}.png` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(caption(cur, plat)); $('said').textContent = 'Copied'; } catch (e) { $('said').textContent = 'Select the text and copy it by hand.'; } };
 function route(scroll) { show(POSTS.find(p => '#' + p.id === location.hash) || POSTS[0]); if (scroll) scrollTo(0, 0); }
-Promise.all([300, 400, 500].map(w => document.fonts.load(w + ' 40px Jost'))).catch(() => {}).then(() => {
-  for (let w = 1; w <= Math.max(...POSTS.map(p => p.w)); w++) $('weeks').append(el('h2', { textContent: `Week ${w}` }), el('div', { className: 'grid' }, ...POSTS.filter(p => p.w === w).map(p => el('a', { className: 'card', href: '#' + p.id }, thumb(p, 0, 440), el('b', { textContent: p.title }), el('span', { textContent: PILLARS[p.p].name })))));
+Promise.all([300, 400, 500].map(w => document.fonts.load(w + ' 40px Jost'))).catch(() => {}).then(async () => {
+  // Adding ?edit to the address opens the post editor. Its files are not loaded otherwise.
+  if (new URLSearchParams(location.search).has('edit')) {
+    document.head.append(el('link', { rel: 'stylesheet', href: 'edit.css' }));
+    for (const src of ['changes.js', 'edit.js']) await new Promise((done, fail) => document.body.append(el('script', { src, onload: done, onerror: fail })));
+    return startEditor({ $, el, thumb });
+  }
+  await Promise.all(POSTS.map(loadPics));
+  for (let w = 1; w <= Math.max(...POSTS.map(p => p.w)); w++) if (POSTS.some(p => p.w === w)) $('weeks').append(el('h2', { textContent: `Week ${w}` }), el('div', { className: 'grid' }, ...POSTS.filter(p => p.w === w).map(p => el('a', { className: 'card', href: '#' + p.id }, thumb(p, 0, 440), el('b', { textContent: p.title }), el('span', { textContent: PILLARS[p.p].name })))));
   route(); addEventListener('hashchange', () => route(true));
 });
 }
