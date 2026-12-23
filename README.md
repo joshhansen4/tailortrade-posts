@@ -55,6 +55,22 @@ npm run video limit-order
 
 This repo is public, including its history and open pull requests. Only add things that are ready for anyone to read.
 
+## Switching between Claude and Codex
+
+Both assistants follow the same rules, in [AGENTS.md](AGENTS.md), and leave each other notes in [HANDOFF.md](HANDOFF.md). Use one at a time on the same piece of work.
+
+**Before you leave one of them**, paste this if you still have usage left:
+
+> Stop here. Update HANDOFF.md with what works, what is half done and the very next step. Then commit, push, and give me the pull request link.
+
+**When you start with the other one**, paste this:
+
+> Read AGENTS.md and HANDOFF.md, and check open pull requests and recent branches for unfinished work. Run `npm run check` and `npm run check:safety`. Tell me in plain words where things stand, then wait for me to say what to do.
+
+**Before you merge a pull request**, look for the green check mark at the bottom. A red X means something is broken, so don't merge. Paste the link to either assistant and ask for a fix.
+
+**If something breaks after a merge**, open that pull request on GitHub and click **Revert**. That makes a new pull request that undoes it.
+
 ## Please note
 
 TailorTrade LLC is not a registered investment adviser or broker-dealer. This is education, not personal financial advice. Investing involves risk, including the loss of money. Figures were current when each post was written, in December 2026.
