@@ -21,6 +21,10 @@ const seconds = file => Number(execFileSync('ffprobe', ['-v', 'error', '-show_en
   for (const f of ['logo.js', 'render.js', 'posts.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(ROOT, f), 'utf8') });
   await page.evaluate(() => Promise.all([300, 400, 500].map(w => document.fonts.load(w + ' 40px Jost'))));
 
+  // This page has no address of its own, so hand it any pictures as data.
+  const pictures = await page.evaluate(() => POSTS.flatMap(p => p.slides.flatMap(s => s.add || [])).filter(a => a.t === 'img' && a.src.startsWith('images/')).map(a => a.src));
+  const data = Object.fromEntries(pictures.map(f => [f, `data:image/${path.extname(f).slice(1).replace('jpg', 'jpeg')};base64,${fs.readFileSync(path.join(ROOT, f)).toString('base64')}`]));
+  await page.evaluate(data => { for (const a of POSTS.flatMap(p => p.slides.flatMap(s => s.add || []))) if (data[a.src]) a.src = data[a.src]; return Promise.all(POSTS.map(loadPics)); }, data);
   const all = await page.evaluate(() => POSTS.map((p, i) => ({ i, id: p.id, card: p.f === 'card', times: p.slides.map((s, j) => slideSeconds(p, j)) })));
   const todo = all.filter(p => !p.card && (!only || p.id === only));
   if (!todo.length) { console.error(`No post with a video is called "${only}".`); process.exitCode = 1; }

@@ -33,11 +33,29 @@ It is a plain web page with no accounts and no tracking code, hosted for free by
 | `posts.js` | The words, numbers and sources for every post |
 | `render.js`, `logo.js` | The code that draws the slides and logo |
 | `index.html`, `page.js` | The page itself |
+| `edit.js`, `edit.css`, `changes.js` | The post editor |
 | `videos/` | The videos |
 | `tools/` | Scripts that check the posts and rebuild videos |
 | `Jost.ttf` | The font, used under the SIL Open Font License (`Jost-OFL.txt`) |
 
-## Changing a post
+## The post editor
+
+Add `?edit` to the page address to open it: https://joshhansen4.github.io/tailortrade-posts/index.html?edit
+
+- Click any words, logo or graphic on a slide to change, move, resize, recolor or delete it.
+- Add text, logos, lines, shapes and pictures, or add, copy and delete slides.
+- Drag a post by its picture, or by the dotted handle on a phone, to move it within a week or to another week.
+- Save finished slides as images. If a post has a video, **Make the video with my edits** records a new one.
+
+**Edits are saved only in the browser you make them in.** Nobody else sees them, and the public page does not change. The editor has no password, so anyone who knows the address can open it, but they only ever change their own copy.
+
+To share edits or put them on the public page, click **Save changes file**. Someone else can load that file with **Open changes file**. To publish it, run this, rebuild any videos it lists, and open a pull request:
+
+```
+npm run apply tailortrade-changes.json
+```
+
+## Changing a post by hand
 
 1. Open `posts.js` and find the post by its title.
 2. Change the words or numbers. The images on the page redraw themselves.
@@ -50,6 +68,7 @@ To check posts or rebuild a video on your own computer, you need Node.js, plus `
 npm install
 npx playwright install chromium
 npm run check
+npm run check:editor
 npm run video limit-order
 ```
 
