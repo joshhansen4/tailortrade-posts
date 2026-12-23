@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailorTrade posts</title>
+<meta name="description" content="Charts, numbers, tools and quotes about money, from TailorTrade.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face{font-family:Jost;font-weight:100 900;src:url(Jost.ttf);font-display:swap}
+:root{color-scheme:dark;--bg:#0B0B0C;--sea:#151517;--ink:#F2EFE8;--mute:#B0AAA0;--line:#2E2E32;--gold:#E4D3A8;--dark:#111113}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Jost,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header .w{display:flex;align-items:center;gap:14px;padding-top:22px;padding-bottom:22px;color:var(--gold)}
+header .m{width:38px;height:38px}header .t{width:170px;height:15px}
+h1{font-weight:300;font-size:clamp(32px,4.4vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:500;font-size:19px;margin:34px 0 10px}.mu{color:var(--mute)}p{margin:0 0 12px}
+button,.btn{display:inline-flex;align-items:center;font:500 16px/1.2 Jost,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--sea);color:var(--ink);cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--gold)}.go{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}a{color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#444 transparent;padding-bottom:10px}
+.strip canvas{flex:none;width:min(100%,430px);height:auto;scroll-snap-align:start;border-radius:4px;border:1px solid var(--line)}
+video{width:min(100%,330px);border:1px solid var(--line);border-radius:4px;display:block}
+.tabs button{min-height:44px;padding:0 13px;font-weight:400;font-size:15px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
+.cap{white-space:pre-wrap;background:var(--sea);border-radius:8px;padding:16px 18px;max-height:400px;overflow:auto;overflow-wrap:anywhere;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.card{color:inherit;text-decoration:none;display:block}.card canvas{width:100%;height:auto;display:block;border-radius:4px;border:1px solid var(--line)}
+.card:hover canvas,.card[aria-current] canvas{border-color:var(--gold)}.card b{display:block;font-weight:400;font-size:16px;line-height:1.25;margin-top:8px}.card span{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:22px 0 40px;font-size:15px;color:var(--mute)}[hidden]{display:none!important}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header><div class="w"><svg class="m" viewBox="0 0 800 800" aria-hidden="true"><path id="lm" fill="currentColor" fill-rule="evenodd"/></svg><svg class="t" viewBox="0 0 1966 172" role="img" aria-label="TailorTrade"><path id="lw" fill="currentColor" fill-rule="evenodd"/></svg></div></header>
+<main class="w">
+  <div class="hero"><div><div class="strip" id="strip" tabindex="0" aria-label="Slides"></div><video id="vid" controls playsinline hidden></video>
+    <div class="row"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><button id="play">Watch the video</button></div></div>
+  <div><p class="mu" id="kind"></p><h1 id="title"></h1>
+    <div class="row"><button class="go" id="save">Save this slide</button><a class="btn" id="mp4" download>Save the video</a></div>
+    <div class="row tabs" id="tabs"></div><div class="cap" id="cap"></div><div class="row"><button id="copy">Copy caption</button><span class="mu" id="said" role="status"></span></div>
+    <p class="mu" id="src"></p></div></div>
+  <div id="weeks"></div>
+</main>
+<footer><div class="w" id="foot"></div></footer>
+<script src="logo.js"></script><script src="render.js"></script><script src="posts.js"></script><script src="page.js"></script>
+</body></html>
