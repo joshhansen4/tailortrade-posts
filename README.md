@@ -1,8 +1,8 @@
 # TailorTrade posts
 
-**See the page: https://joshhansen4.github.io/tailortrade-posts/**
+**[Open the TailorTrade posts page](https://joshhansen4.github.io/tailortrade-posts/index.html)**
 
-This is the public home for social media posts from https://joshhansen4.github.io/tailortrade-posts/. Each post gives one useful fact about money, shows its source, and stops. There is nothing to sign up for on the page.
+This is the public home for social media posts from [TailorTrade](https://joshhansen4.github.io/tailortrade-posts/index.html). Each post gives one useful fact about money, shows its source, and stops. There is nothing to sign up for on the page.
 
 ## What you will find
 
