@@ -1571,6 +1571,7 @@ const POSTS = [
   "f": "video",
   "p": "tool",
   "urls": [],
+  "theme": "paper",
   "title": "How long would your cash last?",
   "slides": [
    {

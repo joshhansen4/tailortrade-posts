@@ -7,17 +7,20 @@
 //   col   { part: ink, mute, acc or a #hex color }
 //   hide  parts to leave out: line, light, mark, logo
 //   add   extra text, logos, shapes and pictures
+// The looks a post can have. The editor lists them in this order.
 const THEMES = {
-  night: { bg: '#0B0B0C', ink: '#F2EFE8', mute: '#A6A198', line: '#2A2A2D', acc: '#E4D3A8', dim: '#55524B', sea: '#151517', glow: '#E4D3A8' },
-  paper: { bg: '#F7F5EF', ink: '#111113', mute: '#5F5B54', line: '#D9D4C7', acc: '#9A7830', dim: '#BDB7A9', sea: '#ECE8DC', glow: '#E4C98A' },
-  sand:  { bg: '#E4D3A8', ink: '#111113', mute: '#544A31', line: '#C6B484', acc: '#111113', dim: '#A8976A', sea: '#DAC790', glow: '#FFF9E6' },
+  paper: { name: 'White', bg: '#F7F5EF', ink: '#111113', mute: '#5F5B54', line: '#D9D4C7', acc: '#86651F', dim: '#BDB7A9', sea: '#ECE8DC', glow: '#E4C98A', card: '#E4D3A8' },
+  cream: { name: 'Cream', bg: '#F6EEDA', ink: '#111113', mute: '#5C523D', line: '#E0D4B6', acc: '#7C5C17', dim: '#BBAA80', sea: '#ECE1C4', glow: '#FFFFFF', card: '#E4D3A8' },
+  sand:  { name: 'Sand', bg: '#E4D3A8', ink: '#111113', mute: '#544A31', line: '#C6B484', acc: '#111113', dim: '#A8976A', sea: '#DAC790', glow: '#FFF9E6', card: '#F7F0DC' },
+  mist:  { name: 'Sea mist', bg: '#DDE8E7', ink: '#101A1C', mute: '#46575A', line: '#C0D1D0', acc: '#205A63', dim: '#94ABAB', sea: '#CDDCDB', glow: '#FFF6D8', card: '#F5F9F8' },
+  night: { name: 'Black', bg: '#0B0B0C', ink: '#F2EFE8', mute: '#A6A198', line: '#2A2A2D', acc: '#E4D3A8', dim: '#55524B', sea: '#151517', glow: '#E4D3A8', card: '#E4D3A8' },
 };
 const PILLARS = {
-  chart: { name: 'Chart', theme: 'night' },
+  chart: { name: 'Chart', theme: 'paper' },
   data:  { name: 'Data', theme: 'sand' },
-  tool:  { name: 'Tool', theme: 'paper' },
-  quote: { name: 'Quote', theme: 'night' },
-  about: { name: 'About TailorTrade', theme: 'night' },
+  tool:  { name: 'Tool', theme: 'cream' },
+  quote: { name: 'Quote', theme: 'cream' },
+  about: { name: 'About TailorTrade', theme: 'paper' },
 };
 const DISCLAIMER = 'TailorTrade LLC is not a registered investment adviser or broker-dealer. This is education, not personal financial advice. Investing involves risk, including the loss of money.';
 const SP50 = [23.8,-7.0,6.5,18.5,31.7,-4.7,20.4,22.3,6.1,31.2,18.5,5.8,16.5,31.5,-3.1,30.2,7.5,10.0,1.3,37.2,22.7,33.1,28.3,20.9,-9.0,-11.8,-22.0,28.4,10.7,4.8,15.6,5.5,-36.6,25.9,14.8,2.1,15.9,32.1,13.5,1.4,11.8,21.6,-4.2,31.2,18.0,28.5,-18.0,26.1,24.9,17.8];
@@ -165,8 +168,8 @@ const CHARTS = {
     c.textAlign = 'center'; font(c, 44, 500); c.fillStyle = T.ink; c.fillText('TailorTrade', mid, y + small / 2 - 2); font(c, 36, 400); c.fillStyle = T.mute; c.fillText('Lists the day’s trades', mid, y + small / 2 + 48);
     const from = y + 6 + small + 16, to = from + (gap - 32) * e; c.strokeStyle = T.acc; c.lineWidth = 5; c.lineCap = c.lineJoin = 'round';
     if (e > 0) { c.beginPath(); c.moveTo(mid, from); c.lineTo(mid, to); c.moveTo(mid - 16, to - 16); c.lineTo(mid, to); c.lineTo(mid + 16, to - 16); c.stroke(); }
-    c.fillStyle = T.acc; c.beginPath(); c.roundRect(x, by, w, big, 28); c.fill();
-    c.fillStyle = T.bg; font(c, 54, 500); c.fillText('Your brokerage account', mid, by + big / 2 - 30); font(c, 40, 400); c.fillText('Your money stays here.', mid, by + big / 2 + 36); c.fillText('You place the trades.', mid, by + big / 2 + 88);
+    c.fillStyle = T.card; c.beginPath(); c.roundRect(x, by, w, big, 28); c.fill();
+    c.fillStyle = '#111113'; font(c, 54, 500); c.fillText('Your brokerage account', mid, by + big / 2 - 30); font(c, 40, 400); c.fillText('Your money stays here.', mid, by + big / 2 + 36); c.fillText('You place the trades.', mid, by + big / 2 + 88);
     c.textAlign = 'left'; c.lineCap = 'butt';
   },
   minutes(c, x, y, w, h, T, q) {

@@ -198,7 +198,8 @@ function startEditor({ $, el, thumb }) {
     parts.replaceChildren(...chips, ...hidden);
   }
   function drawDetails() {
-    const theme = el('select', { onchange() { edit((s, p) => { p.theme = this.value; p.slides.forEach(s => delete s.theme); }); } }, ...[['night', 'Black'], ['paper', 'White'], ['sand', 'Sand']].map(([value, textContent]) => el('option', { value, textContent, selected: value === (post.slides[slide].theme || post.theme || PILLARS[post.p].theme) })));
+    const T = post.slides[slide].theme || post.theme || PILLARS[post.p].theme;
+    const looks = el('div', { className: 'looks' }, ...Object.entries(THEMES).map(([key, t]) => { const dot = el('i'), b = button('', () => edit((s, p) => { p.theme = key; p.slides.forEach(s => delete s.theme); })); dot.style.background = t.bg; b.append(dot, t.name); b.setAttribute('aria-pressed', key === T); return b; }));
     const week = weekLists().findIndex(w => w.includes(post.id)), move = el('select', { onchange() { const to = +this.value; change(() => { const w = weekLists(); w[week] = w[week].filter(id => id !== post.id); w[to].push(post.id); changes.weeks = w; }); refresh(); drawWeeks(); } }, ...weekLists().map((_, i) => el('option', { value: i, textContent: `Week ${i + 1}`, selected: i === week })));
     const tabs = el('div', { className: 'row tabs' }, ...Object.keys(PLATFORMS).map(k => { const b = el('button', { type: 'button', textContent: PLATFORMS[k].name, onclick() { platform = k; drawDetails(); } }); b.setAttribute('aria-pressed', k === platform); return b; }));
     const length = el('span', { className: 'mu' }), measure = () => { const n = caption(post, platform).length, max = PLATFORMS[platform].max; length.textContent = `${n} of ${max} characters${n > max ? '. Too long for this platform' : ''}`; };
@@ -206,7 +207,7 @@ function startEditor({ $, el, thumb }) {
     const copied = button('Copy caption', async () => { try { await navigator.clipboard.writeText(caption(post, platform)); tell('Caption copied.'); } catch (e) { tell('Select the text and copy it by hand.'); } });
     details.replaceChildren(el('legend', { textContent: 'This post' }),
       ...field('Title', el('input', { type: 'text', value: post.title, oninput() { edit((s, p) => { p.title = this.value; }, { tag: 'title', panel: false }); } })),
-      ...field('Background', theme), ...field('Week', move),
+      el('label', { textContent: 'Background' }), looks, ...field('Week', move),
       el('label', { textContent: 'Caption' }), tabs, words, length,
       ...field('Hashtags', el('input', { type: 'text', value: (post.tags || []).join(' '), oninput() { edit((s, p) => { p.tags = this.value.split(/[\s,#]+/).filter(Boolean); }, { tag: 'tags', panel: false }); measure(); } })),
       el('p', { className: 'mu', textContent: PLATFORMS[platform].tags ? 'The disclaimer and hashtags are added to the end for you.' : platform === 'x' ? 'X captions go out as written.' : 'The disclaimer is added to the end for you.' }),

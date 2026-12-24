@@ -20,9 +20,10 @@
 .ed input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
 .ed .line{display:flex;gap:8px;margin-bottom:8px}
 .ed .line button{flex:none}
+.looks{display:flex;flex-wrap:wrap;gap:8px}.looks i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);margin-right:8px;flex:none}
 .swatches{display:flex;gap:10px;align-items:center}
 .ed .swatches button{width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%}
-.swatches button[aria-pressed=true],.chips button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}
+.swatches button[aria-pressed=true],.looks button[aria-pressed=true],.chips button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}
 .swatches input{width:44px;height:44px;padding:2px;border:1px solid var(--line);border-radius:8px;background:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .wk{display:flex;align-items:center;gap:12px;margin:34px 0 10px}.wk h2{margin:0}

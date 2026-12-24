@@ -44,6 +44,7 @@ It is a plain web page with no accounts and no tracking code, hosted for free by
 Add `?edit` to the page address to open it: https://joshhansen4.github.io/tailortrade-posts/index.html?edit
 
 - Click any words, logo or graphic on a slide to change, move, resize, recolor or delete it.
+- Under **Background**, pick a look for the whole post: White, Cream, Sand, Sea mist or Black.
 - Add text, logos, lines, shapes and pictures, or add, copy and delete slides.
 - Drag a post by its picture, or by the dotted handle on a phone, to move it within a week or to another week.
 - Save finished slides as images. If a post has a video, **Make the video with my edits** records a new one.
