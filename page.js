@@ -16,7 +16,7 @@ function caps() {
 }
 function watch(on) { $('vid').hidden = !on; $('strip').hidden = on; $('prev').hidden = $('next').hidden = on || cur.slides.length < 2; $('play').textContent = on ? 'Back to the slides' : 'Watch the video'; if (on) { $('vid').src = `videos/${cur.id}.mp4`; $('vid').play().catch(() => {}); } else $('vid').pause(); }
 function show(p) {
-  cur = p; $('title').textContent = p.title; $('kind').textContent = `Week ${p.w} · ${PILLARS[p.p].name}`;
+  cur = p; $('title').textContent = p.title; $('kind').textContent = p.pin ? 'Pinned' : `Week ${p.w} · ${PILLARS[p.p].name}`;
   $('strip').replaceChildren(...p.slides.map((s, i) => { const c = thumb(p, i, 860); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Slide ${i + 1}: ${[s.lab, s.num, s.q, s.by, s.h, s.b].filter(Boolean).join('. ')}`); return c; }));
   $('strip').scrollLeft = 0; watch(false); $('play').hidden = $('mp4').hidden = p.f === 'card'; $('mp4').href = `videos/${p.id}.mp4`; caps();
   $('src').replaceChildren(); (p.urls || []).forEach((k, i) => $('src').append(i ? ', ' : 'Sources: ', el('a', { href: URLS[k], target: '_blank', rel: 'noopener', textContent: new URL(URLS[k]).hostname.replace('www.', '') })));
@@ -35,7 +35,7 @@ Promise.all([300, 400, 500].map(w => document.fonts.load(w + ' 40px Jost'))).cat
     return startEditor({ $, el, thumb });
   }
   await Promise.all(POSTS.map(loadPics));
-  for (let w = 1; w <= Math.max(...POSTS.map(p => p.w)); w++) if (POSTS.some(p => p.w === w)) $('weeks').append(el('h2', { textContent: `Week ${w}` }), el('div', { className: 'grid' }, ...POSTS.filter(p => p.w === w).map(p => el('a', { className: 'card', href: '#' + p.id }, thumb(p, 0, 440), el('b', { textContent: p.title }), el('span', { textContent: PILLARS[p.p].name })))));
+  for (let w = 1; w <= Math.max(...POSTS.map(p => p.w)); w++) if (POSTS.some(p => p.w === w)) $('weeks').append(el('h2', { textContent: `Week ${w}` }), el('div', { className: 'grid' }, ...POSTS.filter(p => p.w === w).map(p => el('a', { className: 'card', href: '#' + p.id }, thumb(p, 0, 440), el('b', { textContent: p.title }), el('span', { textContent: (p.pin ? 'Pinned. ' : '') + PILLARS[p.p].name })))));
   route(); addEventListener('hashchange', () => route(true));
 });
 }

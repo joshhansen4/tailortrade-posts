@@ -145,6 +145,36 @@ const CHARTS = {
     c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = T.acc; path(c, B, q); c.strokeStyle = T.ink; path(c, A, q);
     font(c, 34, 500); c.fillStyle = T.ink; c.fillText('Calmer', x, y + h); c.fillStyle = T.acc; c.fillText('More volatile', x + 170, y + h);
   },
+  // The next three explain TailorTrade itself: the day's list, whose account it is, and how long it takes.
+  today(c, x, y, w, h, T, q) {
+    const top = y + 6, H = h - 12, row = (H - 120) / 3;
+    c.fillStyle = T.sea; c.strokeStyle = T.line; c.lineWidth = 3; c.beginPath(); c.roundRect(x, top, w, H, 28); c.fill(); c.stroke();
+    font(c, 44, 500); c.fillStyle = T.ink; c.fillText('Today’s trades', x + 48, top + 78);
+    ['Buy', 'Sell', 'Buy'].forEach((side, i) => {
+      const m = top + 112 + row * (i + .5), done = ease(q * 4 - i - .6), r = 27, cx = x + w - 48 - r;
+      c.fillStyle = T.line; c.fillRect(x + 48, m - row / 2, w - 96, 2);
+      font(c, 42, 400); c.fillStyle = T.ink; c.fillText(side, x + 48, m + 15);
+      c.fillStyle = T.dim; c.beginPath(); c.roundRect(x + 178, m - 12, [330, 250, 290][i], 24, 12); c.fill();
+      c.strokeStyle = T.dim; c.lineWidth = 4; c.beginPath(); c.arc(cx, m, r, 0, 7); c.stroke();
+      if (done > 0) { c.save(); c.globalAlpha *= done; c.fillStyle = T.acc; c.beginPath(); c.arc(cx, m, r + 2, 0, 7); c.fill(); c.strokeStyle = T.bg; c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - 12, m + 1); c.lineTo(cx - 3, m + 10); c.lineTo(cx + 13, m - 9); c.stroke(); c.restore(); }
+    });
+  },
+  account(c, x, y, w, h, T, q) {
+    const small = h * .25, gap = h * .2, big = h - small - gap - 12, by = y + 6 + small + gap, mid = x + w / 2, e = ease(q * 2.4 - .3);
+    c.lineWidth = 3; c.strokeStyle = T.dim; c.beginPath(); c.roundRect(x + 140, y + 6, w - 280, small, 28); c.stroke();
+    c.textAlign = 'center'; font(c, 44, 500); c.fillStyle = T.ink; c.fillText('TailorTrade', mid, y + small / 2 - 2); font(c, 36, 400); c.fillStyle = T.mute; c.fillText('Lists the day’s trades', mid, y + small / 2 + 48);
+    const from = y + 6 + small + 16, to = from + (gap - 32) * e; c.strokeStyle = T.acc; c.lineWidth = 5; c.lineCap = c.lineJoin = 'round';
+    if (e > 0) { c.beginPath(); c.moveTo(mid, from); c.lineTo(mid, to); c.moveTo(mid - 16, to - 16); c.lineTo(mid, to); c.lineTo(mid + 16, to - 16); c.stroke(); }
+    c.fillStyle = T.acc; c.beginPath(); c.roundRect(x, by, w, big, 28); c.fill();
+    c.fillStyle = T.bg; font(c, 54, 500); c.fillText('Your brokerage account', mid, by + big / 2 - 30); font(c, 40, 400); c.fillText('Your money stays here.', mid, by + big / 2 + 36); c.fillText('You place the trades.', mid, by + big / 2 + 88);
+    c.textAlign = 'left'; c.lineCap = 'butt';
+  },
+  minutes(c, x, y, w, h, T, q) {
+    const R = h / 2 - 40, cx = x + w / 2, cy = y + h / 2 + 14, up = -Math.PI / 2, five = 2 * Math.PI * 5 / 1440, on = ease(q * 2.5 - 1.2);
+    c.lineWidth = 34; c.strokeStyle = T.line; c.beginPath(); c.arc(cx, cy, R, up, up + 2 * Math.PI * ease(q * 1.8)); c.stroke();
+    if (on > 0) { c.save(); c.globalAlpha *= on; const g = c.createRadialGradient(cx + 6, cy - R, 0, cx + 6, cy - R, 100); g.addColorStop(0, T.glow + '77'); g.addColorStop(1, T.glow + '00'); c.fillStyle = g; c.fillRect(cx - 100, cy - R - 100, 212, 200); c.lineWidth = 58; c.strokeStyle = T.acc; c.beginPath(); c.arc(cx, cy, R, up, up + five); c.stroke(); c.restore(); }
+    c.textAlign = 'center'; font(c, 150, 300, -.03); c.fillStyle = T.ink; c.fillText('5', cx, cy + 34); font(c, 40, 400); c.fillStyle = T.mute; c.fillText('minutes of 1,440', cx, cy + 98); c.textAlign = 'left';
+  },
 };
 // A small warm light riding the end of the line, like the lamp of the lighthouse.
 function drawLight(c, x, y, T, e = 1) { const g = c.createRadialGradient(x, y, 0, x, y, 90 * e); g.addColorStop(0, T.glow + '88'); g.addColorStop(1, T.glow + '00'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180); c.fillStyle = T.acc; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill(); }
